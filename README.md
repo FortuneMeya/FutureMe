@@ -1,10 +1,9 @@
-# FutureMe
-Three small businesses with a buy button.
+# Dear Future Me
+Write a letter now, pay $9, and get it in the mail next December. Hosted on Netlify from `index.html`.
 
-| Project | What it sells | Hosting | Folder |
-|---|---|---|---|
-| Dear Future Me | A letter mailed to you next year | Netlify | `index.html` |
-| Pass the Card | A printed group card | Cloudflare | `passthecard/` |
-| Driveway Crew | Booked local chores | Cloudflare | `driveway-crew/` |
+Before launch, fill in the two lines marked `EDIT THESE` in `index.html`, and turn on Netlify form detection.
 
-Each Cloudflare folder has its own setup guide. Never commit secret keys.
+Other projects now live in their own repositories:
+[passthecard](https://github.com/FortuneMeya/passthecard),
+[driveway-crew](https://github.com/FortuneMeya/driveway-crew),
+[porchlight](https://github.com/FortuneMeya/porchlight).
