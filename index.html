@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dear Future Me | A letter mailed to you next December</title>
+<meta name="description" content="Write to yourself today. We print it, seal it and mail it to you in December 2027.">
+<style>
+:root{--ink:#1d2433;--paper:#fffdf7;--bg:#f1eadc;--red:#b23a2b;--mute:#5f6472;--line:#d8cfbc}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,sans-serif}
+.air{height:10px;background:repeating-linear-gradient(135deg,var(--red) 0 18px,var(--paper) 18px 30px,#2d4f86 30px 48px,var(--paper) 48px 60px)}
+main{max-width:1000px;margin:auto;padding:24px 16px 60px}
+h1{font:700 clamp(2.2rem,7vw,3.8rem)/1.05 Georgia,serif;margin:28px 0 12px}
+h2{font:700 1.5rem Georgia,serif;margin:44px 0 12px}
+.lead{font-size:1.15rem;max-width:36em;color:var(--mute)}
+.grid{display:grid;gap:24px;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));margin-top:28px}
+label{display:block;font-weight:600;margin:14px 0 4px;font-size:.93rem}
+input,textarea{width:100%;font:inherit;color:inherit;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:10px}
+textarea{min-height:200px;resize:vertical}
+:focus-visible{outline:3px solid #2d4f86;outline-offset:1px}
+.row{display:grid;grid-template-columns:2fr 1fr 1fr;gap:8px}
+.chips button{background:none;border:1px solid var(--line);border-radius:99px;padding:5px 11px;margin:0 4px 6px 0;font:inherit;font-size:.85rem;cursor:pointer;color:inherit}
+.sheet{background:var(--paper);box-shadow:0 12px 30px #0002;padding:30px 26px;font-family:Georgia,serif;min-height:420px;position:sticky;top:16px;align-self:start;overflow-wrap:anywhere}
+#pBody{white-space:pre-wrap}
+.stamp{float:right;border:2px dashed var(--red);color:var(--red);padding:8px;font-size:.75rem;text-align:center;transform:rotate(4deg)}
+#buy{width:100%;margin-top:18px;background:var(--red);color:#fff;border:0;border-radius:6px;padding:15px;font:700 1.1rem system-ui;cursor:pointer}
+#buy:disabled{opacity:.6}
+small,.small{color:var(--mute);font-size:.85rem}
+#status{font-weight:600;min-height:1.5em}
+.hp{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<div class="air"></div>
+<main>
+<h1>Write to the you of next December.</h1>
+<p class="lead">Say what you hope, fear and plan for 2027. We print it, seal it and mail it to your door in December 2027. $9, one payment, US addresses only.</p>
+
+<div class="grid">
+<form id="order" name="letters" method="POST" data-netlify="true" netlify-honeypot="website">
+  <input type="hidden" name="form-name" value="letters">
+  <input type="hidden" name="order_id" id="orderId">
+  <p class="hp"><label>Leave empty<input name="website" tabindex="-1" autocomplete="off"></label></p>
+
+  <label for="letter">Your letter</label>
+  <div class="chips">
+    <button type="button" data-p="Right now my life looks like ">My life now</button>
+    <button type="button" data-p="By the time you read this, I hope you have ">My hope</button>
+    <button type="button" data-p="The thing I'm scared of is ">My worry</button>
+    <button type="button" data-p="Please don't forget ">Don't forget</button>
+  </div>
+  <textarea id="letter" name="letter" maxlength="2500" required placeholder="Dear future me,"></textarea>
+  <small><span id="count">0</span> / 2500</small>
+
+  <label for="name">Your name</label>
+  <input id="name" name="name" autocomplete="name" required>
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" autocomplete="email" required>
+  <label for="street">Street address (include apartment)</label>
+  <input id="street" name="street" autocomplete="street-address" required>
+  <div class="row">
+    <div><label for="city">City</label><input id="city" name="city" autocomplete="address-level2" required></div>
+    <div><label for="st">State</label><input id="st" name="state" maxlength="2" pattern="[A-Za-z]{2}" autocomplete="address-level1" required></div>
+    <div><label for="zip">ZIP</label><input id="zip" name="zip" pattern="\d{5}(-\d{4})?" inputmode="numeric" autocomplete="postal-code" required></div>
+  </div>
+
+  <button id="buy">Seal my letter · $9</button>
+  <p id="status" role="status"></p>
+  <p class="small">Your letter is stored online so we can print it. The people running this site can see it, so leave out passwords and account numbers. Full refund any time before it is printed. Moved? Email us your new address. Questions: <a id="contact"></a></p>
+</form>
+
+<article class="sheet" aria-label="Letter preview">
+  <div class="stamp">OPEN IN<br><b>DEC 2027</b></div>
+  <p id="pDate"></p>
+  <p id="pBody"></p>
+  <p>Love,<br><span id="pName">me, a year ago</span></p>
+</article>
+</div>
+
+<h2>How it works</h2>
+<ol>
+<li>Write your letter. Your draft stays in this browser while you type.</li>
+<li>Pay $9 on Stripe's secure checkout page.</li>
+<li>Forget about it. It arrives in December 2027.</li>
+</ol>
+</main>
+
+<script>
+// ===== EDIT THESE TWO LINES =====
+const PAYMENT_LINK = "";                 // e.g. "https://buy.stripe.com/abc123"
+const CONTACT_EMAIL = "you@example.com";
+// ================================
+const $ = id => document.getElementById(id);
+const fields = ["letter","name","email","street","city","st","zip"];
+const store = {
+  get(){ try { return JSON.parse(localStorage.getItem("dfm")) || {}; } catch { return {}; } },
+  set(v){ try { localStorage.setItem("dfm", JSON.stringify(v)); } catch {} }
+};
+function render(){
+  $("pBody").textContent = $("letter").value || "Dear future me,\n\nYour words appear here as you type.";
+  $("pName").textContent = $("name").value || "me, a year ago";
+  $("count").textContent = $("letter").value.length;
+}
+const saved = store.get();
+fields.forEach(f => {
+  if (saved[f]) $(f).value = saved[f];
+  $(f).addEventListener("input", () => {
+    store.set(Object.fromEntries(fields.map(k => [k, $(k).value])));
+    render();
+  });
+});
+document.querySelectorAll("[data-p]").forEach(b => b.onclick = () => {
+  const t = $("letter");
+  const add = (t.value ? "\n\n" : "") + b.dataset.p;
+  if (t.value.length + add.length > t.maxLength) return;
+  t.value += add; t.focus(); t.dispatchEvent(new Event("input"));
+});
+$("pDate").textContent = new Date().toLocaleDateString("en-US",{month:"long",day:"numeric",year:"numeric"});
+$("contact").textContent = CONTACT_EMAIL;
+$("contact").href = "mailto:" + CONTACT_EMAIL;
+render();
+
+$("order").addEventListener("submit", async e => {
+  e.preventDefault();
+  if (!PAYMENT_LINK) {
+    $("status").textContent = "Preview mode: orders aren't open yet. Nothing was sent or charged.";
+    return;
+  }
+  const id = "DFM-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2,7);
+  $("orderId").value = id;
+  $("buy").disabled = true;
+  $("status").textContent = "Saving your letter…";
+  try {
+    const r = await fetch("/", {
+      method: "POST",
+      headers: {"Content-Type":"application/x-www-form-urlencoded"},
+      body: new URLSearchParams(new FormData(e.target)).toString()
+    });
+    if (!r.ok) throw new Error(r.status);
+    const u = new URL(PAYMENT_LINK);
+    u.searchParams.set("client_reference_id", id);
+    u.searchParams.set("prefilled_email", $("email").value);
+    location.href = u.href;
+  } catch {
+    $("status").textContent = "Your letter didn't save, so you weren't charged. Please try again.";
+    $("buy").disabled = false;
+  }
+});
+addEventListener("pageshow", () => { $("buy").disabled = false; });
+</script>
+</body>
+</html>
